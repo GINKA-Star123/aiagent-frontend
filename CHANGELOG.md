@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.2.0+50
+
+### Branding
+
+- App 显示名称统一为 Ling Agent（Android/iOS/Web/Windows/macOS/Linux 窗口）
+- 使用 YUE27.png 生成各平台新图标，并配置 Android 自适应图标
+- 更新登录页、关于页、引导页品牌信息
+
+### UI
+
+- 主题改为纸张、墨色、朱砂、鼠尾草绿的低饱和体系
+- 去掉登录页玻璃拟态与头像渐变，收紧聊天气泡、输入区和设置分区
+- 替换 AI 机器人图标与模板化文案
+
+### Voice entries
+
+- 默认隐藏 ASR 录音入口与 realtime 流式语音入口
+- 保留代码和接口，可通过 ASR_ENABLED / REALTIME_VOICE_ENABLED 构建参数恢复
+- 普通 TTS 播放保留
+
+
 ## 2.1.0+49
 
 ### 账号

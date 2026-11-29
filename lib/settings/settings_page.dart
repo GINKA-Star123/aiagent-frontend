@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../profile/avatar_store.dart';
 import '../profile/background_presets.dart';
 import '../profile/background_store.dart';
+import '../theme/app_theme.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
@@ -487,7 +488,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               const Divider(height: 20),
               _AvatarSettingTile(
-                title: 'AIAgent 头像',
+                title: '绫的头像',
                 subtitle: '显示在回复左侧和顶部会话栏',
                 imagePath: _agentAvatarPath,
                 fallbackLabel: '绫',
@@ -886,14 +887,7 @@ class _AvatarSettingTile extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isUser ? const Color(0xFF5B8CFF) : null,
-            gradient: isUser
-                ? null
-                : const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFFF9A8F), Color(0xFFC74444)],
-                  ),
+            color: isUser ? AppTheme.ink : AppTheme.cinnabar,
           ),
           child: hasImage
               ? Image.file(
@@ -930,7 +924,7 @@ class _AvatarSettingTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
+                style: const TextStyle(fontSize: 12, color: AppTheme.muted),
               ),
             ],
           ),
@@ -957,9 +951,9 @@ class _SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.line),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -968,9 +962,11 @@ class _SettingsSection extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.muted,
+              ),
             ),
             const SizedBox(height: 12),
             ...children,
@@ -997,7 +993,7 @@ class _InfoTile extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: Colors.black54),
+        Icon(icon, size: 18, color: AppTheme.muted),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -1005,7 +1001,7 @@ class _InfoTile extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
+                style: const TextStyle(fontSize: 11, color: AppTheme.muted),
               ),
               const SizedBox(height: 3),
               Text(

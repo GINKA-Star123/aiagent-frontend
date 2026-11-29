@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Flutter Client</string>
+	<string>Ling Agent</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>flutter_client</string>
+	<string>Ling Agent</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,13 +25,13 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>AIAgent needs microphone access for voice chat and ASR.</string>
+	<string>Ling Agent uses the microphone only when you choose voice input.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>AIAgent needs camera access for multimodal image chat.</string>
+	<string>Ling Agent uses the camera only when you choose to take a photo.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>AIAgent needs photo access for sending images in multimodal chat.</string>
+	<string>Ling Agent needs photo access when you choose an image to send.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>AIAgent may save generated media when you choose to keep it.</string>
+	<string>Ling Agent saves media only when you choose to keep it.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

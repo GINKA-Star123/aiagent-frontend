@@ -1,11 +1,11 @@
 {
-    "name": "flutter_client",
-    "short_name": "flutter_client",
+    "name": "Ling Agent",
+    "short_name": "Ling Agent",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#DCE6DE",
+    "theme_color": "#B23A32",
+    "description": "Ling Agent — a quiet place to talk with 绫.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/app_theme.dart';
 import 'chat_message.dart';
 import 'search_history_store.dart';
 
@@ -250,16 +251,17 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                   itemBuilder: (context, index) {
                     final message = results[index];
                     return Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(12),
                       child: ListTile(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppTheme.line),
                         ),
                         leading: CircleAvatar(
                           backgroundColor: message.role == ChatRole.user
-                              ? const Color(0xFF5B8CFF)
-                              : const Color(0xFFC74444),
+                              ? AppTheme.ink
+                              : AppTheme.cinnabar,
                           child: Text(
                             message.role == ChatRole.user ? '我' : '绫',
                             style: const TextStyle(
@@ -335,7 +337,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                   onTap: () => _setSenderFilter('me'),
                 ),
                 _filterChip(
-                  label: 'AIAgent',
+                  label: '绫',
                   selected: _senderFilter == 'agent',
                   onTap: () => _setSenderFilter('agent'),
                 ),
@@ -397,7 +399,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
       case ChatRole.system:
         return '系统';
       case ChatRole.assistant:
-        return 'AIAgent';
+        return '绫';
     }
   }
 

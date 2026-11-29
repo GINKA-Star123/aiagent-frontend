@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/features.dart';
+import '../theme/app_theme.dart';
+
 class AboutPage extends StatelessWidget {
   const AboutPage({
     super.key,
@@ -17,24 +20,55 @@ class AboutPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('关于')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         children: [
-          const Icon(Icons.auto_awesome, size: 52, color: Color(0xFFC74444)),
-          const SizedBox(height: 12),
-          Text(
-            'AIAgent Mobile',
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset(
+                  'assets/branding/ling_icon.png',
+                  width: 72,
+                  height: 72,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 2),
+                    Text(
+                      'Ling Agent',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.3,
+                        color: AppTheme.ink,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      '和绫一起，把话慢慢说完。',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: AppTheme.muted,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      '2.2.0',
+                      style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'V1.0 RC1 · 1.0.0-rc.1',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 26),
           _AboutSection(
             title: '当前连接',
             children: [
@@ -51,31 +85,32 @@ class AboutPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          const _AboutSection(
+          const SizedBox(height: 14),
+          _AboutSection(
             title: '功能',
             children: [
               _AboutTile(
                 icon: Icons.chat_bubble_outline,
-                title: '聊天',
-                value: '文本、多模态图片、语音输入',
+                title: '对话',
+                value: AppFeatures.asrEnabled ? '文本、图片、语音输入' : '文本与图片',
               ),
-              _AboutTile(
-                icon: Icons.volume_up_outlined,
-                title: '语音',
-                value: '手机端播放 TTS，可自动播放或手动重播',
-              ),
-              _AboutTile(
+              const _AboutTile(
                 icon: Icons.bookmark_border,
                 title: '记忆',
                 value: '查看和清空当前用户的长期记忆',
               ),
+              if (AppFeatures.realtimeVoiceEnabled)
+                const _AboutTile(
+                  icon: Icons.graphic_eq,
+                  title: '实时语音',
+                  value: '流式语音通话',
+                ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           const Text(
-            '数据会发送到你配置的 AIAgent 后端处理。请只连接你信任的后端服务。',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            '数据会发送到你配置的 Ling Agent 后端处理。请只连接你信任的服务。',
+            style: TextStyle(fontSize: 12, height: 1.6, color: AppTheme.muted),
           ),
         ],
       ),
@@ -93,22 +128,24 @@ class _AboutSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.line),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.muted,
+              ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             ...children,
           ],
         ),
@@ -135,7 +172,7 @@ class _AboutTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Colors.black54),
+          Icon(icon, size: 18, color: AppTheme.muted),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -143,14 +180,16 @@ class _AboutTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  style: const TextStyle(fontSize: 11, color: AppTheme.muted),
                 ),
                 const SizedBox(height: 2),
                 SelectableText(
                   value.isEmpty ? '未设置' : value,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.ink,
                   ),
                 ),
               ],

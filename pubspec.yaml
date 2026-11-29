@@ -1,8 +1,8 @@
 name: flutter_client
-description: AIAgent product client.
+description: Ling Agent mobile client.
 publish_to: "none"
 
-version: 2.1.0+49
+version: 2.2.0+50
 
 environment:
   sdk: ^3.11.0
@@ -31,7 +31,30 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/branding/ling_icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#DCE6DE"
+  adaptive_icon_foreground: "assets/branding/ling_foreground.png"
+  web:
+    generate: true
+    image_path: "assets/branding/ling_icon.png"
+    background_color: "#DCE6DE"
+    theme_color: "#B23A32"
+  windows:
+    generate: true
+    image_path: "assets/branding/ling_icon.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/branding/ling_icon.png"
 

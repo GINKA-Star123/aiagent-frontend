@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../identity/user_identity.dart';
+import '../theme/app_theme.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({
@@ -174,57 +175,87 @@ class _AuthPageState extends State<AuthPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFEAF2EE),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const _GlassAuthBackdrop(),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.36),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.82),
+      backgroundColor: AppTheme.paper,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 430),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          'assets/branding/ling_icon.png',
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
+                        ),
                       ),
+                      const SizedBox(width: 12),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Ling Agent',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                              color: AppTheme.ink,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            '和绫聊一会儿',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    _registerMode ? '创建账号' : '欢迎回来',
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _registerMode ? '先创建一个属于你的账号，之后可以继续你们的对话。' : '登录后继续你们的对话。',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: AppTheme.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppTheme.line),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.30),
+                          color: AppTheme.ink.withValues(alpha: 0.04),
                           blurRadius: 18,
-                          spreadRadius: 1,
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 30,
-                          offset: const Offset(0, 16),
+                          offset: const Offset(0, 8),
                         ),
                       ],
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(22),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            _registerMode ? '创建账号' : '登录 AIAgent',
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _registerMode
-                                ? '邮箱 + 用户名 + 密码。服务端账号仍使用用户名。'
-                                : '使用邮箱或用户名登录。',
-                            style: const TextStyle(color: Colors.black54),
-                          ),
-                          const SizedBox(height: 20),
                           if (_registerMode) ...[
                             TextField(
                               controller: _emailController,
@@ -233,7 +264,7 @@ class _AuthPageState extends State<AuthPage> {
                               textInputAction: TextInputAction.next,
                               decoration: const InputDecoration(
                                 labelText: '邮箱',
-                                helperText: '邮箱仅保存在本机，用于本机登录别名。',
+                                helperText: '只保存在本机，作为登录别名。',
                                 prefixIcon: Icon(Icons.mail_outline),
                               ),
                             ),
@@ -243,7 +274,7 @@ class _AuthPageState extends State<AuthPage> {
                               textInputAction: TextInputAction.next,
                               decoration: const InputDecoration(
                                 labelText: '用户名',
-                                helperText: '2–32 个字符；服务端唯一。',
+                                helperText: '2–32 个字符，服务端唯一。',
                                 prefixIcon: Icon(Icons.person_outline),
                               ),
                             ),
@@ -253,7 +284,7 @@ class _AuthPageState extends State<AuthPage> {
                               textInputAction: TextInputAction.next,
                               decoration: const InputDecoration(
                                 labelText: '邮箱或用户名',
-                                helperText: '邮箱登录需在本机注册过该邮箱。',
+                                helperText: '邮箱登录需在本机注册过。',
                                 prefixIcon: Icon(Icons.account_circle_outlined),
                               ),
                             ),
@@ -310,39 +341,56 @@ class _AuthPageState extends State<AuthPage> {
                             decoration: const InputDecoration(
                               labelText: '服务器地址',
                               hintText: 'https://api.example.com',
-                              helperText: '留空无效；登录成功后保存到设置。',
+                              helperText: '登录成功后保存到设置。',
                               prefixIcon: Icon(Icons.dns_outlined),
                             ),
                           ),
                           if (_errorText.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              _errorText,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.cinnabar.withValues(
+                                  alpha: 0.06,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                _errorText,
+                                style: const TextStyle(
+                                  color: AppTheme.cinnabar,
+                                  fontSize: 13,
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
                           const SizedBox(height: 20),
-                          FilledButton.icon(
+                          FilledButton(
                             onPressed: _submitting ? null : _submit,
-                            icon: _submitting
-                                ? const SizedBox(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (_submitting) ...[
+                                  const SizedBox(
                                     width: 16,
                                     height: 16,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
+                                      color: Colors.white,
                                     ),
-                                  )
-                                : Icon(
-                                    _registerMode
-                                        ? Icons.person_add_alt
-                                        : Icons.login,
                                   ),
-                            label: Text(_registerMode ? '注册并进入' : '登录'),
+                                  const SizedBox(width: 8),
+                                ],
+                                Text(_registerMode ? '创建账号' : '登录'),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           TextButton(
                             onPressed: _submitting
                                 ? null
@@ -360,27 +408,18 @@ class _AuthPageState extends State<AuthPage> {
                       ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    '账号与聊天记录按用户隔离。',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                  ),
+                ],
               ),
             ),
           ),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-class _GlassAuthBackdrop extends StatelessWidget {
-  const _GlassAuthBackdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const ColoredBox(color: Color(0xFFEAF2EE)),
-        ColoredBox(color: Colors.white.withValues(alpha: 0.30)),
-      ],
     );
   }
 }

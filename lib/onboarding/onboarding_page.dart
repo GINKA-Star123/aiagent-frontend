@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({
     super.key,
@@ -59,50 +61,65 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 40, 24, 28),
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  'assets/branding/ling_icon.png',
+                  width: 84,
+                  height: 84,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
-            const Icon(Icons.auto_awesome, size: 56, color: Color(0xFFC74444)),
-            const SizedBox(height: 18),
             Text(
-              '欢迎回来',
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+              'Ling Agent',
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             const Text(
-              '先连接你的 AIAgent 后端，然后就可以和阿绫聊天了。',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54),
+              '先连接你的后端，然后就可以和绫聊天了。',
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                color: AppTheme.muted,
+              ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 30),
             TextField(
               controller: _apiBaseUrlController,
               keyboardType: TextInputType.url,
               decoration: const InputDecoration(
-                labelText: '后端 API 地址',
+                labelText: '服务器地址',
                 hintText: 'http://192.168.0.177:8000',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             const Text(
               '手机真机调试时，请填写电脑在同一 Wi-Fi 下的局域网 IP，不要填 127.0.0.1。',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.5,
+                color: AppTheme.muted,
+              ),
             ),
             const SizedBox(height: 28),
-            FilledButton.icon(
+            FilledButton(
               onPressed: _saving ? null : _complete,
-              icon: _saving
+              child: _saving
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
-                  : const Icon(Icons.arrow_forward),
-              label: const Text('开始使用'),
+                  : const Text('继续'),
             ),
           ],
         ),

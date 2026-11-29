@@ -30,7 +30,9 @@ class _FavoritesPageState extends State<FavoritesPage> {
       if (_senderFilter == 'me' && item.sender != '我') {
         return false;
       }
-      if (_senderFilter == 'agent' && item.sender != 'AIAgent') {
+      if (_senderFilter == 'agent' &&
+          item.sender != 'AIAgent' &&
+          item.sender != '绫') {
         return false;
       }
       if (_typeFilter != 'all' && _typeOf(item) != _typeFilter) {
@@ -159,7 +161,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(item.sender),
+          title: Text(item.sender == 'AIAgent' ? '绫' : item.sender),
           content: SingleChildScrollView(
             child: SelectableText(
               item.text,
@@ -305,7 +307,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     const SizedBox(width: 6),
                     _filterChip('我', 'me'),
                     const SizedBox(width: 6),
-                    _filterChip('AIAgent', 'agent'),
+                    _filterChip('绫', 'agent'),
                     const Spacer(),
                     Text(
                       '${_filteredItems.length} 条',

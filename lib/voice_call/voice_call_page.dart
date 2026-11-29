@@ -364,7 +364,7 @@ class _CallTextPanel extends StatelessWidget {
               _CallLine(label: '你', text: lastTranscript),
             if (lastReply.isNotEmpty) ...[
               const SizedBox(height: 10),
-              _CallLine(label: 'AIAgent', text: lastReply),
+              _CallLine(label: 'Ling Agent', text: lastReply),
             ],
           ],
         ),

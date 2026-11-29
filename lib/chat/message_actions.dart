@@ -112,9 +112,7 @@ class MessageActions {
                     leading: const Icon(Icons.format_quote),
                     title: const Text('复制引用'),
                     onTap: () async {
-                      final sender = message.role == ChatRole.user
-                          ? '我'
-                          : 'AIAgent';
+                      final sender = message.role == ChatRole.user ? '我' : '绫';
                       final buffer = StringBuffer('> [')
                         ..write(sender)
                         ..write('] ')

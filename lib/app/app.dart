@@ -32,6 +32,7 @@ import '../chat/favorites_page.dart';
 import '../chat/message_actions.dart';
 import '../chat/unread_marker_store.dart';
 import '../connectivity/backend_status.dart';
+import '../core/features.dart';
 import '../core/feedback_store.dart';
 import '../core/outbox.dart';
 import '../core/telemetry.dart';
@@ -64,7 +65,7 @@ class AiAgentApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AIAgent',
+      title: 'Ling Agent',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       home: const ChatHomePage(),
@@ -271,7 +272,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
       appVersion: const String.fromEnvironment(
         'APP_VERSION',
-        defaultValue: '2.1.0',
+        defaultValue: '2.2.0',
       ),
       platform: Platform.operatingSystem,
     );
@@ -594,7 +595,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   String _composeQuotedText(ChatMessage quote, String body) {
-    final sender = quote.role == ChatRole.user ? '我' : 'AIAgent';
+    final sender = quote.role == ChatRole.user ? '我' : '绫';
     final raw = quote.text.replaceAll('\n', ' ').trim();
     final snippet = raw.length > 60 ? '${raw.substring(0, 60)}…' : raw;
     return '> [$sender] $snippet\n\n$body';
@@ -1378,7 +1379,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     for (final message in selected) {
       final sender = message.role == ChatRole.user
           ? '我'
-          : (message.role == ChatRole.system ? '系统' : 'AIAgent');
+          : (message.role == ChatRole.system ? '系统' : '绫');
       buffer.writeln('$sender：${message.text}');
     }
     await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
@@ -1405,7 +1406,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final favorites = selected.map((message) {
       final sender = message.role == ChatRole.user
           ? '我'
-          : (message.role == ChatRole.system ? '系统' : 'AIAgent');
+          : (message.role == ChatRole.system ? '系统' : '绫');
       return FavoriteMessage(
         key: _selectionKeyFor(message),
         text: message.text,
@@ -1436,7 +1437,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     for (final message in selected) {
       final sender = message.role == ChatRole.user
           ? '我'
-          : (message.role == ChatRole.system ? '系统' : 'AIAgent');
+          : (message.role == ChatRole.system ? '系统' : '绫');
       buffer.writeln('$sender：${message.text}');
     }
     try {
@@ -2071,7 +2072,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
     final messenger = ScaffoldMessenger.of(context);
     final buffer = StringBuffer()
-      ..writeln('# AIAgent 聊天记录')
+      ..writeln('# Ling Agent 聊天记录')
       ..writeln()
       ..writeln('导出时间：${_formatExportTime(DateTime.now())}')
       ..writeln('消息数：${_messages.length}')
@@ -2079,7 +2080,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     for (final message in _messages) {
       final sender = message.role == ChatRole.user
           ? '我'
-          : (message.role == ChatRole.system ? '系统' : 'AIAgent');
+          : (message.role == ChatRole.system ? '系统' : '绫');
       buffer.writeln('**$sender** · ${_formatExportTime(message.createdAt)}');
       buffer.writeln();
       final content = message.text.trim();
@@ -2098,7 +2099,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await file.writeAsString(buffer.toString());
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: 'AIAgent 聊天记录',
+        subject: 'Ling Agent 聊天记录',
         text: '聊天记录',
       );
     } catch (_) {
@@ -2180,8 +2181,8 @@ class _ChatHomePageState extends State<ChatHomePage>
                   value: '$userCount',
                 ),
                 _StatRow(
-                  icon: Icons.smart_toy_outlined,
-                  label: 'AIAgent',
+                  icon: Icons.forum_outlined,
+                  label: '绫',
                   value: '$assistantCount',
                 ),
                 if (systemCount > 0)
@@ -2211,7 +2212,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                   value: '$averageChars 字',
                 ),
                 _StatRow(
-                  icon: Icons.smart_toy_outlined,
+                  icon: Icons.forum_outlined,
                   label: '平均回复',
                   value: '$averageReplyChars 字',
                 ),
@@ -2256,7 +2257,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
     final sender = message.role == ChatRole.user
         ? '我'
-        : (message.role == ChatRole.system ? '系统' : 'AIAgent');
+        : (message.role == ChatRole.system ? '系统' : '绫');
     final favorite = FavoriteMessage(
       key: _selectionKeyFor(message),
       text: message.text,
@@ -2517,7 +2518,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F3F5),
+        backgroundColor: AppTheme.paper,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -2543,7 +2544,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                     )
                   else
                     _ChatHeader(
-                      title: 'AIAgent',
+                      title: '绫',
                       agentAvatarPath: _agentAvatarPath,
                       onAvatarTap: _openSettingsPage,
                       statusText: _headerStatusText(),
@@ -2628,9 +2629,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                       quotedText: _quotedMessage?.text ?? '',
                       quotedSender: _quotedMessage == null
                           ? ''
-                          : (_quotedMessage!.role == ChatRole.user
-                                ? '我'
-                                : 'AIAgent'),
+                          : (_quotedMessage!.role == ChatRole.user ? '我' : '绫'),
                       onCancelQuote: () {
                         setState(() {
                           _quotedMessage = null;
@@ -2837,7 +2836,7 @@ class _ChatBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const fallback = ColoredBox(color: Color(0xFFF2F3F5));
+    const fallback = ColoredBox(color: AppTheme.paper);
     final path = imagePath.trim();
     if (path.isEmpty) {
       final selectedPreset = backgroundPresetById(preset);
@@ -2915,11 +2914,11 @@ class _ChatHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE6E6E6))),
+        color: AppTheme.surface,
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
       ),
       child: Row(
         children: [
@@ -2949,7 +2948,7 @@ class _ChatHeader extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF222222),
+                    color: AppTheme.ink,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -2959,9 +2958,7 @@ class _ChatHeader extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: online
-                            ? const Color(0xFF23A26D)
-                            : const Color(0xFFAAAAAA),
+                        color: online ? AppTheme.sage : AppTheme.line,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -2973,7 +2970,7 @@ class _ChatHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF8A8A8A),
+                          color: AppTheme.muted,
                         ),
                       ),
                     ),
@@ -2985,16 +2982,17 @@ class _ChatHeader extends StatelessWidget {
           IconButton(
             tooltip: '搜索聊天',
             onPressed: onSearch,
-            icon: const Icon(Icons.search, color: Color(0xFF444444)),
+            icon: const Icon(Icons.search, color: AppTheme.muted),
           ),
-          IconButton(
-            tooltip: '语音通话',
-            onPressed: onOpenVoiceCall,
-            icon: const Icon(Icons.call_outlined, color: Color(0xFF444444)),
-          ),
+          if (AppFeatures.realtimeVoiceEnabled)
+            IconButton(
+              tooltip: '语音通话',
+              onPressed: onOpenVoiceCall,
+              icon: const Icon(Icons.call_outlined, color: AppTheme.muted),
+            ),
           PopupMenuButton<String>(
             tooltip: '更多',
-            icon: const Icon(Icons.more_horiz, color: Color(0xFF444444)),
+            icon: const Icon(Icons.more_horiz, color: AppTheme.muted),
             onSelected: (value) {
               if (value == 'health') {
                 onCheckHealth();
@@ -3173,21 +3171,14 @@ class _ChatAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semanticLabel = isUser ? '我的头像' : 'AIAgent 头像';
+    final semanticLabel = isUser ? '我的头像' : '绫的头像';
     final fallback = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isUser ? const Color(0xFF5B8CFF) : null,
-        gradient: isUser
-            ? null
-            : const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFFF9A8F), Color(0xFFC74444)],
-              ),
+        color: isUser ? AppTheme.ink : AppTheme.cinnabar,
       ),
       child: Text(
         label,
@@ -3423,22 +3414,22 @@ class _EmptyChatViewState extends State<_EmptyChatView> {
             ),
             const SizedBox(height: 16),
             const Text(
-              '开始和 AIAgent 聊天吧',
+              '开始和绫聊天吧',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF333333),
+                color: AppTheme.ink,
               ),
             ),
             const SizedBox(height: 6),
             const Text(
-              '发送消息、图片或语音，阿绫会在这里回复你',
-              style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
+              '发消息或图片，绫会在这里回复你',
+              style: TextStyle(fontSize: 12, color: AppTheme.muted),
             ),
             const SizedBox(height: 22),
             const Text(
               '试试这样开始',
-              style: TextStyle(fontSize: 12, color: Color(0xFF888888)),
+              style: TextStyle(fontSize: 12, color: AppTheme.muted),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -3704,7 +3695,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     return Semantics(
       container: true,
       liveRegion: true,
-      label: 'AIAgent 正在输入',
+      label: '绫正在输入',
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.only(top: 6, bottom: 10),
@@ -3865,12 +3856,12 @@ class _MessageBubble extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(10),
+              color: AppTheme.soft,
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Text(
               message.text,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF777777)),
+              style: const TextStyle(fontSize: 12, color: AppTheme.muted),
             ),
           ),
         ),
@@ -3924,23 +3915,17 @@ class _MessageBubble extends StatelessWidget {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: isUser ? const Color(0xFFC74444) : Colors.white,
+          color: isUser ? AppTheme.cinnabar : AppTheme.surface,
           border: highlighted
-              ? Border.all(color: const Color(0xFFFFB300), width: 1.5)
-              : null,
+              ? Border.all(color: AppTheme.cinnabar, width: 1.4)
+              : (isUser ? null : Border.all(color: AppTheme.line)),
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(isUser ? 14 : 4),
-            topRight: Radius.circular(isUser ? 4 : 14),
-            bottomLeft: const Radius.circular(14),
-            bottomRight: const Radius.circular(14),
+            topLeft: Radius.circular(isUser ? 13 : 4),
+            topRight: Radius.circular(isUser ? 4 : 13),
+            bottomLeft: const Radius.circular(13),
+            bottomRight: const Radius.circular(13),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: const [],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -4039,7 +4024,7 @@ class _MessageBubble extends StatelessWidget {
     );
 
     final semanticParts = <String>[
-      isUser ? '我说：' : 'AIAgent 说：',
+      isUser ? '我说：' : '绫说：',
       bodyText.trim().isEmpty ? '图片' : bodyText.trim(),
     ];
     if (quoted != null) {
@@ -4476,8 +4461,8 @@ class _InputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE6E6E6))),
+        color: AppTheme.surface,
+        border: Border(top: BorderSide(color: AppTheme.line)),
       ),
       child: SafeArea(
         top: false,
@@ -4549,33 +4534,33 @@ class _InputBar extends StatelessWidget {
                         onSubmitted: (_) => onSend(),
                         style: const TextStyle(fontSize: 15),
                         decoration: InputDecoration(
-                          hintText: recording ? '正在录音...' : '输入消息...',
+                          hintText: recording ? '正在录音...' : '写点什么...',
                           filled: true,
-                          fillColor: const Color(0xFFF2F3F5),
+                          fillColor: AppTheme.soft,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: sending && !recording ? null : onRecord,
-                      icon: Icon(
-                        recording ? Icons.stop_circle : Icons.mic_none,
+                    if (AppFeatures.asrEnabled) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        onPressed: sending && !recording ? null : onRecord,
+                        icon: Icon(
+                          recording ? Icons.stop_circle : Icons.mic_none,
+                        ),
+                        color: recording ? AppTheme.cinnabar : AppTheme.muted,
+                        tooltip: recording ? '停止录音' : '语音输入',
                       ),
-                      color: recording
-                          ? const Color(0xFFC74444)
-                          : const Color(0xFF666666),
-                      tooltip: recording ? '停止录音' : '语音输入',
-                    ),
-                    const SizedBox(width: 2),
+                      const SizedBox(width: 2),
+                    ],
                     ValueListenableBuilder<TextEditingValue>(
                       valueListenable: controller,
                       builder: (context, value, child) {
@@ -4593,7 +4578,7 @@ class _InputBar extends StatelessWidget {
                               style: FilledButton.styleFrom(
                                 padding: EdgeInsets.zero,
                                 shape: const CircleBorder(),
-                                backgroundColor: const Color(0xFFC74444),
+                                backgroundColor: AppTheme.cinnabar,
                                 disabledBackgroundColor: const Color(
                                   0xFFE0E0E0,
                                 ),

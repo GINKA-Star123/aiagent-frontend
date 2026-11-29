@@ -1,11 +1,11 @@
-# AIAgent Mobile（Flutter）
+# Ling Agent Mobile（Flutter）
 
-AIAgent 的独立移动端仓库，只负责交互：聊天、语音、图片、记忆、反馈。
+Ling Agent 的独立移动端仓库，只负责交互：聊天、图片、记忆、反馈。
 不包含任何 LLM/TTS/ASR/RAG 配置，也不包含后端代码；服务器地址在登录页填写，账号通过邮箱/用户名 + 密码注册登录。
 
 - 仓库：https://github.com/GINKA-Star123/aiagent-frontend
 - 后端仓库：https://github.com/GINKA-Star123/OmniAgent（前后端分离）
-- 当前版本：**2.1.0+49**
+- 当前版本：**2.2.0+50**
 - 包名：`com.aiagent.mobile`
 
 ## 环境要求
@@ -51,7 +51,24 @@ flutter pub get
 - 验证码发送不可用，可行性见 [docs/email-verification-feasibility.md](docs/email-verification-feasibility.md)
 - WSL 后端启动/隧道/排障指令见 [docs/wsl-backend-startup.md](docs/wsl-backend-startup.md)
 
-## 2.0 功能总览
+## 2.2 品牌与界面
+
+- App 显示名称统一为 **Ling Agent**
+- 新图标来自角色图 `YUE27.png`，生成 Android 自适应图标、iOS/Web/Windows/macOS 图标
+- 采用纸张、墨色、朱砂与鼠尾草绿的克制配色，去除紫蓝渐变、霓虹与玻璃拟态
+- 聊天气泡、输入区、登录页、关于页、设置分区统一为更安静的产品化样式
+
+### 暂时隐藏的语音入口
+
+- ASR 录音/语音识别入口默认隐藏
+- realtime 流式语音通话入口默认隐藏
+- 代码、接口和录音权限保留，可用构建参数恢复：
+  ```powershell
+  flutter build apk --release --dart-define=ASR_ENABLED=true --dart-define=REALTIME_VOICE_ENABLED=true
+  ```
+- 普通 TTS 语音播放不受影响
+
+## 功能总览
 
 ### 聊天
 
@@ -65,8 +82,9 @@ flutter pub get
 ### 输入与语音
 
 - 草稿自动保存与恢复
-- 图片选择/拍照、语音录制：60 秒上限、倒计时、上滑取消、取消/发送面板
-- 语音消息显示时长；播放进度可拖动、倍速 1.0x–2.0x、断点续播
+- 图片选择/拍照
+- 普通 TTS 回复语音可播放，支持进度拖动、倍速 1.0x–2.0x、断点续播
+- ASR 录制与 realtime 入口当前默认隐藏，代码保留
 
 ### 媒体
 
@@ -137,7 +155,7 @@ build/app/outputs/bundle/release/app-release.aab
 版本号在 `pubspec.yaml`：
 
 ```yaml
-version: 2.0.0+48  # versionName+versionCode
+version: 2.2.0+50  # versionName+versionCode
 ```
 
 每次发版递增 `+1` 的 versionCode。
@@ -186,7 +204,7 @@ android/local.properties
 
 触发方式：
 
-1. 打 tag：`git tag v2.0.0 && git push origin v2.0.0`
+1. 打 tag：`git tag v2.2.0 && git push origin v2.2.0`
 2. 或在 GitHub Actions 页面手动 **Run workflow**
 
 构建内容：
@@ -224,11 +242,12 @@ lib/
   app/           主页面与聊天 UI
   auth/          登录/注册页
   chat/          消息模型、历史、错误文案、操作菜单
-  core/          发件箱、遥测、反馈
+  core/          功能开关、发件箱、遥测、反馈
   audio/         录音与播放
   memory/        记忆页
   settings/      设置
-  theme/         主题
+  theme/         主题与设计 token
+  assets/branding/  Ling Agent 图标源文件
 android/         Android 壳、签名、图标
 test/            单元/契约测试
 ```
@@ -238,5 +257,6 @@ test/            单元/契约测试
 - 默认允许明文 HTTP（`android:usesCleartextTraffic="true"`），便于内网/隧道联调；正式分发建议 HTTPS。
 - 邮箱目前为本机别名，不是服务端验证身份；详见邮箱验证可行性文档。
 - 旧的激活码历史文件/本地账号不会自动迁移到新账号体系。
-- 语音播放地址会自动附加 `access_token` 查询参数（后端 `/audio/*` 支持）。
+- 普通 TTS 语音播放地址会自动附加 `access_token` 查询参数（后端 `/audio/*` 支持）。
+- ASR 与 realtime 入口通过 `lib/core/features.dart` 的编译期开关隐藏，默认 false。
 - 快速隧道（trycloudflare）每次重启 URL 会变，需要在登录页更新服务器地址。

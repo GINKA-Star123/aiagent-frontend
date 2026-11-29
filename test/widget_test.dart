@@ -7,7 +7,7 @@ import 'package:flutter_client/app/app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('AIAgent app builds the mobile shell', (tester) async {
+  testWidgets('Ling Agent app builds the mobile shell', (tester) async {
     SharedPreferences.setMockInitialValues({'app.onboarding_completed': false});
 
     await tester.pumpWidget(const AiAgentApp());
