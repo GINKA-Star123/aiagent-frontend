@@ -126,6 +126,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   bool _apiClientReady = false;
   bool _needsAuth = false;
+  bool _localMode = false;
   bool _loading = true;
   bool _sending = false;
   bool _speaking = false;
@@ -210,8 +211,14 @@ class _ChatHomePageState extends State<ChatHomePage>
     _apiConfig = await ApiConfig.load();
 
     final existing = await _identityStore.load();
-    if (existing != null && existing.accessToken.isNotEmpty) {
-      await _startSession(existing, statusText: '欢迎回来，${existing.username}');
+    if (existing != null &&
+        (existing.accessToken.isNotEmpty || existing.isLocalGuest)) {
+      await _startSession(
+        existing,
+        statusText: existing.isLocalGuest
+            ? '本地模式'
+            : '欢迎回来，${existing.username}',
+      );
       return;
     }
 
@@ -249,6 +256,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     UserIdentity identity, {
     required String statusText,
   }) async {
+    final localMode = identity.isLocalGuest;
     _prepareStores(identity.userId);
     final history = await _historyStore.load();
     final draft = await DraftStore.load(identity.userId);
@@ -272,7 +280,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
       appVersion: const String.fromEnvironment(
         'APP_VERSION',
-        defaultValue: '2.2.0',
+        defaultValue: '2.3.0',
       ),
       platform: Platform.operatingSystem,
     );
@@ -294,6 +302,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       }
       _loading = false;
       _needsAuth = false;
+      _localMode = localMode;
       _openingRequested = false;
       _statusText = statusText;
     });
@@ -302,12 +311,37 @@ class _ChatHomePageState extends State<ChatHomePage>
     await _loadAvatars();
     await _restoreOutbox();
     _feedback = await _feedbackStore.load();
+    if (localMode) {
+      return;
+    }
     final telemetry = _telemetry;
     if (telemetry != null) {
       unawaited(telemetry.flush());
     }
     await _checkHealth(silentWhenConnected: true);
     await _openPresenceSession();
+  }
+
+  Future<void> _continueOffline() async {
+    var identity = _identity;
+    if (identity == null || !identity.isLocalGuest) {
+      final deviceId = identity?.deviceId.isNotEmpty == true
+          ? identity!.deviceId
+          : 'device_${DateTime.now().millisecondsSinceEpoch}';
+      identity = UserIdentity.localGuest(deviceId: deviceId);
+      await _identityStore.save(identity);
+    }
+    await _startSession(identity, statusText: '本地模式');
+  }
+
+  void _openLoginPage() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _needsAuth = true;
+      _statusText = '请登录';
+    });
   }
 
   Future<UserIdentity> _finishAuth(
@@ -416,6 +450,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     setState(() {
       _identity = null;
       _needsAuth = true;
+      _localMode = false;
       _messages = [];
       _outbox = [];
       _feedback = {};
@@ -454,7 +489,10 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _openPresenceSession({bool force = false}) async {
     final identity = _identity;
-    if (identity == null || !_apiClientReady || (!force && _openingRequested)) {
+    if (identity == null ||
+        identity.isLocalGuest ||
+        !_apiClientReady ||
+        (!force && _openingRequested)) {
       return;
     }
 
@@ -538,6 +576,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     setState(() {
       _identity = null;
       _needsAuth = true;
+      _localMode = false;
       _loading = false;
       _messages = [];
       _outbox = [];
@@ -634,6 +673,11 @@ class _ChatHomePageState extends State<ChatHomePage>
     await _historyStore.save(_messages);
     _scrollToBottomLater();
 
+    if (identity.isLocalGuest) {
+      await _handleLocalMessage(message);
+      return;
+    }
+
     await _deliverMessage(message, identity);
   }
 
@@ -643,6 +687,10 @@ class _ChatHomePageState extends State<ChatHomePage>
     bool manageSending = true,
     bool voice = false,
   }) async {
+    if (identity.isLocalGuest) {
+      await _handleLocalMessage(message);
+      return;
+    }
     final stopwatch = Stopwatch()..start();
     var httpStatus = 0;
     var degradedOutcome = false;
@@ -833,6 +881,23 @@ class _ChatHomePageState extends State<ChatHomePage>
     _scheduleOutboxFlush();
   }
 
+  Future<void> _handleLocalMessage(ChatMessage message) async {
+    _updateMessage(
+      message.clientMessageId,
+      (item) => item.copyWith(
+        status: ChatMessageStatus.failed,
+        errorText: '本地模式：未连接服务器',
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _sending = false;
+        _statusText = '本地模式：消息未发送';
+      });
+    }
+    await _appendSystemError('当前是本地模式，消息未发送。登录后可继续在线对话。', statusText: '本地模式');
+  }
+
   Future<void> _removeFromOutbox(String clientMessageId) async {
     if (clientMessageId.isEmpty) {
       return;
@@ -879,7 +944,10 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _flushOutbox() async {
     final identity = _identity;
-    if (_flushingOutbox || identity == null || !_online) {
+    if (_flushingOutbox ||
+        identity == null ||
+        identity.isLocalGuest ||
+        !_online) {
       return;
     }
     final due = _outbox.where((entry) => entry.isDue).toList();
@@ -940,6 +1008,10 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _retryMessage(ChatMessage message) async {
     final identity = _identity;
     if (identity == null || _sending) {
+      return;
+    }
+    if (identity.isLocalGuest) {
+      await _handleLocalMessage(message);
       return;
     }
     _updateMessage(
@@ -2484,6 +2556,9 @@ class _ChatHomePageState extends State<ChatHomePage>
   }
 
   String _headerStatusText() {
+    if (_localMode) {
+      return '本地模式 · 未连接服务器';
+    }
     if (!_online) {
       return '离线';
     }
@@ -2507,6 +2582,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         onLogin: _login,
         onRegister: _register,
         initialApiBaseUrl: _apiConfig.apiBaseUrl,
+        onContinueOffline: _continueOffline,
       );
     }
 
@@ -2548,7 +2624,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                       agentAvatarPath: _agentAvatarPath,
                       onAvatarTap: _openSettingsPage,
                       statusText: _headerStatusText(),
-                      online: _online,
+                      online: _online && !_localMode,
                       speaking: _speaking,
                       onOpenVoiceCall: _openVoiceCallPage,
                       onOpenSettings: _openSettingsPage,
@@ -2562,6 +2638,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                       onCheckHealth: () => _checkHealth(),
                       onStopAudio: _stopAudio,
                     ),
+                  if (_localMode) _LocalModeBanner(onLogin: _openLoginPage),
                   Expanded(
                     child: Stack(
                       children: [
@@ -2868,6 +2945,44 @@ class _ChatBackground extends StatelessWidget {
         image,
         ColoredBox(color: Colors.white.withValues(alpha: dim.clamp(0.2, 0.9))),
       ],
+    );
+  }
+}
+
+class _LocalModeBanner extends StatelessWidget {
+  const _LocalModeBanner({required this.onLogin});
+
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+      decoration: const BoxDecoration(
+        color: AppTheme.soft,
+        border: Border(bottom: BorderSide(color: AppTheme.line)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 17, color: AppTheme.muted),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              '本地模式 · 消息不会发送到服务器',
+              style: TextStyle(fontSize: 12, color: AppTheme.muted),
+            ),
+          ),
+          TextButton(
+            onPressed: onLogin,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('登录'),
+          ),
+        ],
+      ),
     );
   }
 }

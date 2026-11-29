@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
 import '../identity/user_identity.dart';
 import '../theme/app_theme.dart';
 
@@ -9,6 +10,7 @@ class AuthPage extends StatefulWidget {
     required this.onLogin,
     required this.onRegister,
     this.initialApiBaseUrl = '',
+    this.onContinueOffline,
   });
 
   final Future<UserIdentity> Function({
@@ -26,6 +28,9 @@ class AuthPage extends StatefulWidget {
   onRegister;
   final String initialApiBaseUrl;
 
+  /// Enters the local-only chat surface without pretending to be signed in.
+  final VoidCallback? onContinueOffline;
+
   @override
   State<AuthPage> createState() => _AuthPageState();
 }
@@ -41,6 +46,7 @@ class _AuthPageState extends State<AuthPage> {
   bool _registerMode = false;
   bool _submitting = false;
   bool _obscurePassword = true;
+  bool _connectionFailed = false;
   String _errorText = '';
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -67,6 +73,7 @@ class _AuthPageState extends State<AuthPage> {
     if (_submitting) {
       return;
     }
+    _connectionFailed = false;
     final baseUrl = _serverController.text.trim();
     if (baseUrl.isEmpty) {
       setState(() {
@@ -92,9 +99,9 @@ class _AuthPageState extends State<AuthPage> {
         });
         return;
       }
-      if (username.length < 2 || username.length > 32) {
+      if (username.runes.length < 2 || username.runes.length > 32) {
         setState(() {
-          _errorText = '用户名需为 2–32 个字符。';
+          _errorText = '用户名需为 2–32 个字符，支持中文和中英文混合。';
         });
         return;
       }
@@ -119,8 +126,12 @@ class _AuthPageState extends State<AuthPage> {
         if (!mounted) {
           return;
         }
+        final connectionFailure = ApiClient.isConnectionFailure(error);
         setState(() {
-          _errorText = _friendlyError(error);
+          _connectionFailed = connectionFailure;
+          _errorText = connectionFailure
+              ? '服务器连接失败，请检查网络或服务器地址后重试。'
+              : _friendlyError(error);
         });
       } finally {
         if (mounted) {
@@ -153,8 +164,12 @@ class _AuthPageState extends State<AuthPage> {
       if (!mounted) {
         return;
       }
+      final connectionFailure = ApiClient.isConnectionFailure(error);
       setState(() {
-        _errorText = _friendlyError(error);
+        _connectionFailed = connectionFailure;
+        _errorText = connectionFailure
+            ? '服务器连接失败，请检查网络或服务器地址后重试。'
+            : _friendlyError(error);
       });
     } finally {
       if (mounted) {
@@ -274,7 +289,7 @@ class _AuthPageState extends State<AuthPage> {
                               textInputAction: TextInputAction.next,
                               decoration: const InputDecoration(
                                 labelText: '用户名',
-                                helperText: '2–32 个字符，服务端唯一。',
+                                helperText: '2–32 个字符，支持中文，服务端唯一。',
                                 prefixIcon: Icon(Icons.person_outline),
                               ),
                             ),
@@ -386,7 +401,11 @@ class _AuthPageState extends State<AuthPage> {
                                   ),
                                   const SizedBox(width: 8),
                                 ],
-                                Text(_registerMode ? '创建账号' : '登录'),
+                                Text(
+                                  _connectionFailed
+                                      ? '重试连接'
+                                      : (_registerMode ? '创建账号' : '登录'),
+                                ),
                               ],
                             ),
                           ),
@@ -398,12 +417,40 @@ class _AuthPageState extends State<AuthPage> {
                                     setState(() {
                                       _registerMode = !_registerMode;
                                       _errorText = '';
+                                      _connectionFailed = false;
                                     });
                                   },
                             child: Text(
                               _registerMode ? '已有账号，去登录' : '没有账号，先注册',
                             ),
                           ),
+                          if (widget.onContinueOffline != null) ...[
+                            const Divider(height: 22),
+                            TextButton.icon(
+                              onPressed: _submitting
+                                  ? null
+                                  : widget.onContinueOffline,
+                              icon: const Icon(
+                                Icons.cloud_off_outlined,
+                                size: 17,
+                              ),
+                              label: Text(
+                                _connectionFailed
+                                    ? '继续进入聊天（本地模式）'
+                                    : '不登录，先本地进入',
+                              ),
+                            ),
+                            if (_connectionFailed)
+                              const Text(
+                                '本地模式不会连接服务器，消息只保存在本机；登录后可恢复在线对话。',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  height: 1.45,
+                                  color: AppTheme.muted,
+                                ),
+                              ),
+                          ],
                         ],
                       ),
                     ),

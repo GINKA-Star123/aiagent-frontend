@@ -5,7 +5,7 @@ Ling Agent 的独立移动端仓库，只负责交互：聊天、图片、记忆
 
 - 仓库：https://github.com/GINKA-Star123/aiagent-frontend
 - 后端仓库：https://github.com/GINKA-Star123/OmniAgent（前后端分离）
-- 当前版本：**2.2.0+50**
+- 当前版本：**2.3.0+51**
 - 包名：`com.aiagent.mobile`
 
 ## 环境要求
@@ -39,17 +39,36 @@ flutter pub get
 - 不含激活码、邀请码输入
 - 服务器地址在登录页填写，登录成功后保存到设置
 
-### 本版本的边界（前端-only）
+### 本版本的边界
 
-本次按要求**未修改后端**。现有后端只支持用户名/密码账号，没有 email 字段、邮箱登录或验证码接口，因此：
+本轮后端只同步调整了用户名 Unicode 校验（支持中文和中间空格），账号/邮箱/验证码行为未改。现有后端仍只支持用户名/密码账号，没有 email 字段、邮箱登录或验证码接口，因此：
 
 - 邮箱保存在本机，作为**本机登录别名**；换设备/清空数据后邮箱登录不可用
 - 邮箱唯一性只在本机校验；跨设备真正邮箱身份需要后端改造
-- 用户名仍由后端唯一约束；同名账号会被后端拒绝
+- 用户名仍由后端唯一约束；同名账号会被后端拒绝，中文用户名已支持
 - 长期记忆按后端返回的 `user_id` 隔离；聊天历史、发件箱、反馈也已改为按 `user_id` 分区
 - 后端需设置 `AUTH_REGISTRATION_ENABLED=true`，并保持 `AUTH_INVITE_CODE` 为空（配置项，不需改代码）
 - 验证码发送不可用，可行性见 [docs/email-verification-feasibility.md](docs/email-verification-feasibility.md)
 - WSL 后端启动/隧道/排障指令见 [docs/wsl-backend-startup.md](docs/wsl-backend-startup.md)
+
+## 2.3 登录容错与中文用户名
+
+### 服务器不可达时进入本地模式
+
+- 登录/注册遇到连接失败、连接超时、DNS 失败或服务端 5xx 时，错误提示会区分“账号密码错误”和“服务器连接失败”
+- 登录页始终提供「不登录，先本地进入」；连接失败后按钮变为「继续进入聊天（本地模式）」
+- 本地模式不携带 token，不伪造已登录身份，也不会向 `/chat` 发送消息
+- 本地消息只保存在本机，聊天页顶部显示「本地模式 · 消息不会发送到服务器」
+- 本地模式下普通聊天界面、历史、搜索、收藏可用；记忆、会话等依赖服务器的功能会显示降级错误
+- 网络恢复后可从顶部「登录」进入登录页，登录成功后切换回正常账号
+
+### 中文用户名
+
+- 用户名允许纯中文、中文 + 字母/数字、中间空格，例如：`月筝 Ling`、`测试用户`
+- 前端按 Unicode code point 计算 2–32 个字符，不再用 ASCII 正则
+- 后端 `apps/api/auth_store.py` 同步放宽为 Unicode 用户名校验，拒绝首尾空格、控制字符和超长用户名
+- 登录时中文用户名直接提交，不做 ASCII 拦截
+- 验证：`pytest tests/api/test_auth_contract.py -q` 覆盖纯中文、中英混合、中文用户名登录
 
 ## 2.2 品牌与界面
 
@@ -155,7 +174,7 @@ build/app/outputs/bundle/release/app-release.aab
 版本号在 `pubspec.yaml`：
 
 ```yaml
-version: 2.2.0+50  # versionName+versionCode
+version: 2.3.0+51  # versionName+versionCode
 ```
 
 每次发版递增 `+1` 的 versionCode。
@@ -204,7 +223,7 @@ android/local.properties
 
 触发方式：
 
-1. 打 tag：`git tag v2.2.0 && git push origin v2.2.0`
+1. 打 tag：`git tag v2.3.0 && git push origin v2.3.0`
 2. 或在 GitHub Actions 页面手动 **Run workflow**
 
 构建内容：

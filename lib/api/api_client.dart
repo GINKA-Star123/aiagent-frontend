@@ -85,6 +85,24 @@ class ApiClient {
     return false;
   }
 
+  /// 服务器不可达或服务端 5xx：登录页应提供重试/离线进入。
+  static bool isConnectionFailure(Object error) {
+    if (error is AuthConnectionException) {
+      return true;
+    }
+    if (error is DioException) {
+      if (isAuthFailure(error)) {
+        return false;
+      }
+      final status = error.response?.statusCode ?? 0;
+      if (error.response == null || status >= 500) {
+        return true;
+      }
+      return isNetworkFailure(error);
+    }
+    return isNetworkFailure(error);
+  }
+
   /// 网络级失败（可排队重发）；4xx 与业务错误不算。
   static bool isNetworkFailure(Object error) {
     if (error is DioException) {
@@ -203,7 +221,11 @@ class ApiClient {
       }
       return AuthResponse.fromJson(data);
     } on DioException catch (error) {
+      final status = error.response?.statusCode ?? 0;
       final data = error.response?.data;
+      if (isConnectionFailure(error)) {
+        throw AuthConnectionException('无法连接服务器，请检查网络或服务器地址后重试。', cause: error);
+      }
       if (data is Map) {
         throw ApiException(
           _authErrorMessage(
@@ -211,7 +233,9 @@ class ApiClient {
           ),
         );
       }
-      throw ApiException('网络连接失败，请检查服务器地址后重试。');
+      throw ApiException(
+        status >= 400 ? '登录服务暂不可用。' : '无法连接服务器，请检查网络或服务器地址后重试。',
+      );
     }
   }
 
@@ -221,7 +245,7 @@ class ApiClient {
       case 'username_taken':
         return '用户名已被占用，请换一个。';
       case 'invalid_username':
-        return '用户名需为 2–32 个非空格字符。';
+        return '用户名需为 2–32 个字符，支持中文，可包含中间空格。';
       case 'invalid_password':
         return '密码长度需为 6–128 个字符。';
       case 'invalid_credentials':
@@ -543,6 +567,16 @@ class ApiClient {
     final data = _requireMap(response.data);
     _throwIfNotOk(data, 'POST /memory/user/$userId/merge');
   }
+}
+
+class AuthConnectionException implements Exception {
+  AuthConnectionException(this.message, {this.cause});
+
+  final String message;
+  final Object? cause;
+
+  @override
+  String toString() => message;
 }
 
 class ApiException implements Exception {

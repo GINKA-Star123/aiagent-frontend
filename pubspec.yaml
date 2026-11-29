@@ -2,7 +2,7 @@ name: flutter_client
 description: Ling Agent mobile client.
 publish_to: "none"
 
-version: 2.2.0+50
+version: 2.3.0+51
 
 environment:
   sdk: ^3.11.0

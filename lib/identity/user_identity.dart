@@ -5,6 +5,7 @@ class UserIdentity {
     required this.deviceId,
     required this.createdAt,
     this.email = '',
+    this.isLocalGuest = false,
     this.accessToken = '',
     this.refreshToken = '',
   });
@@ -14,8 +15,21 @@ class UserIdentity {
   final String deviceId;
   final DateTime createdAt;
   final String email;
+  final bool isLocalGuest;
   final String accessToken;
   final String refreshToken;
+
+  bool get isAuthenticated => accessToken.isNotEmpty && !isLocalGuest;
+
+  factory UserIdentity.localGuest({required String deviceId}) {
+    return UserIdentity(
+      userId: 'local-$deviceId',
+      username: '本地访客',
+      deviceId: deviceId,
+      createdAt: DateTime.now(),
+      isLocalGuest: true,
+    );
+  }
 
   factory UserIdentity.fromJson(Map<String, dynamic> json) {
     return UserIdentity(
@@ -26,6 +40,7 @@ class UserIdentity {
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
       email: json['email']?.toString() ?? '',
+      isLocalGuest: json['isLocalGuest'] == true,
       accessToken: json['accessToken']?.toString() ?? '',
       refreshToken: json['refreshToken']?.toString() ?? '',
     );
@@ -38,6 +53,7 @@ class UserIdentity {
       'deviceId': deviceId,
       'createdAt': createdAt.toIso8601String(),
       'email': email,
+      'isLocalGuest': isLocalGuest,
       'accessToken': accessToken,
       'refreshToken': refreshToken,
     };
@@ -49,6 +65,7 @@ class UserIdentity {
     String? deviceId,
     DateTime? createdAt,
     String? email,
+    bool? isLocalGuest,
     String? accessToken,
     String? refreshToken,
   }) {
@@ -58,6 +75,7 @@ class UserIdentity {
       deviceId: deviceId ?? this.deviceId,
       createdAt: createdAt ?? this.createdAt,
       email: email ?? this.email,
+      isLocalGuest: isLocalGuest ?? this.isLocalGuest,
       accessToken: accessToken ?? this.accessToken,
       refreshToken: refreshToken ?? this.refreshToken,
     );
