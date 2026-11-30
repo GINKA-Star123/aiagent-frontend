@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.2+53
+
+### 默认后端
+
+- 默认后端切换为 `https://reduced-directed-visit-brain.trycloudflare.com`
+- 旧默认隧道地址会自动迁移（版本标记升级）
+- 登录页仍可通过「修改」或设置更换地址
+
+
 ## 2.3.1+52
 
 ### 默认后端

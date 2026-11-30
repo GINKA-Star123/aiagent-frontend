@@ -5,7 +5,7 @@ Ling Agent 的独立移动端仓库，只负责交互：聊天、图片、记忆
 
 - 仓库：https://github.com/GINKA-Star123/aiagent-frontend
 - 后端仓库：https://github.com/GINKA-Star123/OmniAgent（前后端分离）
-- 当前版本：**2.3.1+52**
+- 当前版本：**2.3.2+53**
 - 包名：`com.aiagent.mobile`
 
 ## 环境要求
@@ -55,7 +55,7 @@ flutter pub get
 
 ### 默认后端地址
 
-- 新安装默认使用 `https://perfect-dallas-venue-directed.trycloudflare.com`
+- 新安装默认使用 `https://reduced-directed-visit-brain.trycloudflare.com`
 - 登录页默认不展开服务器地址，避免要求用户手动输入
 - 需要更换隧道时，点击登录页「修改」或进入「设置 → 服务器」编辑
 - 旧的 localhost 或旧 trycloudflare 地址会在升级后迁移到新默认；自定义域名保留
@@ -181,7 +181,7 @@ build/app/outputs/bundle/release/app-release.aab
 版本号在 `pubspec.yaml`：
 
 ```yaml
-version: 2.3.1+52  # versionName+versionCode
+version: 2.3.2+53  # versionName+versionCode
 ```
 
 每次发版递增 `+1` 的 versionCode。
@@ -230,7 +230,7 @@ android/local.properties
 
 触发方式：
 
-1. 打 tag：`git tag v2.3.1 && git push origin v2.3.1`
+1. 打 tag：`git tag v2.3.2 && git push origin v2.3.2`
 2. 或在 GitHub Actions 页面手动 **Run workflow**
 
 构建内容：

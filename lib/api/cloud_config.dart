@@ -4,7 +4,7 @@ class CloudConfig {
   /// Default backend used by the shipped build. Users can still override this
   /// from the login page when the tunnel address changes.
   static const String defaultApiBaseUrl =
-      'https://perfect-dallas-venue-directed.trycloudflare.com';
+      'https://reduced-directed-visit-brain.trycloudflare.com';
 
   static const String apiBaseUrl = String.fromEnvironment(
     'AIAGENT_API_BASE_URL',

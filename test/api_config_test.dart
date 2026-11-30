@@ -8,7 +8,7 @@ void main() {
   test('default backend points at the shipped tunnel', () {
     expect(
       CloudConfig.defaultApiBaseUrl,
-      'https://perfect-dallas-venue-directed.trycloudflare.com',
+      'https://reduced-directed-visit-brain.trycloudflare.com',
     );
   });
 

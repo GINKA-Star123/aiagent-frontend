@@ -17,7 +17,7 @@ class ApiConfig {
   static const String _apiBaseUrlKey = 'api.baseUrl';
   static const String _timeoutSecondsKey = 'api.timeoutSeconds';
   static const String _defaultUrlVersionKey = 'api.defaultUrlVersion';
-  static const int _defaultUrlVersion = 2;
+  static const int _defaultUrlVersion = 3;
 
   factory ApiConfig.defaults() {
     const definedBaseUrl = CloudConfig.apiBaseUrl;

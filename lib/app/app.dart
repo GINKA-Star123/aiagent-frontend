@@ -278,7 +278,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
       appVersion: const String.fromEnvironment(
         'APP_VERSION',
-        defaultValue: '2.3.1',
+        defaultValue: '2.3.2',
       ),
       platform: Platform.operatingSystem,
     );
