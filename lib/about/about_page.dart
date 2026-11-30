@@ -60,7 +60,7 @@ class AboutPage extends StatelessWidget {
                     ),
                     SizedBox(height: 5),
                     Text(
-                      '2.3.0',
+                      '2.3.1',
                       style: TextStyle(fontSize: 11, color: AppTheme.muted),
                     ),
                   ],

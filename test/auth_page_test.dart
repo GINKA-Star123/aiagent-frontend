@@ -67,6 +67,7 @@ void main() {
         home: AuthPage(
           onLogin: _failingLogin,
           onRegister: _unusedRegister,
+          initialApiBaseUrl: 'https://offline.invalid',
           onContinueOffline: () {
             enteredLocalMode = true;
           },
@@ -78,7 +79,6 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '测试用户');
     await tester.enterText(fields.at(1), 'secret123');
-    await tester.enterText(fields.at(2), 'https://offline.invalid');
     await tester.tap(find.widgetWithText(FilledButton, '登录'));
     await tester.pumpAndSettle();
 

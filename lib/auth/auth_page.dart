@@ -47,6 +47,7 @@ class _AuthPageState extends State<AuthPage> {
   bool _submitting = false;
   bool _obscurePassword = true;
   bool _connectionFailed = false;
+  bool _showServerSettings = false;
   String _errorText = '';
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -129,6 +130,7 @@ class _AuthPageState extends State<AuthPage> {
         final connectionFailure = ApiClient.isConnectionFailure(error);
         setState(() {
           _connectionFailed = connectionFailure;
+          _showServerSettings = connectionFailure;
           _errorText = connectionFailure
               ? '服务器连接失败，请检查网络或服务器地址后重试。'
               : _friendlyError(error);
@@ -167,6 +169,7 @@ class _AuthPageState extends State<AuthPage> {
       final connectionFailure = ApiClient.isConnectionFailure(error);
       setState(() {
         _connectionFailed = connectionFailure;
+        _showServerSettings = connectionFailure;
         _errorText = connectionFailure
             ? '服务器连接失败，请检查网络或服务器地址后重试。'
             : _friendlyError(error);
@@ -346,20 +349,56 @@ class _AuthPageState extends State<AuthPage> {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _serverController,
-                            keyboardType: TextInputType.url,
-                            autocorrect: false,
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _submit(),
-                            decoration: const InputDecoration(
-                              labelText: '服务器地址',
-                              hintText: 'https://api.example.com',
-                              helperText: '登录成功后保存到设置。',
-                              prefixIcon: Icon(Icons.dns_outlined),
-                            ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.dns_outlined,
+                                size: 16,
+                                color: AppTheme.muted,
+                              ),
+                              const SizedBox(width: 8),
+                              const Expanded(
+                                child: Text(
+                                  '服务器已配置',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.muted,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _showServerSettings = !_showServerSettings;
+                                  });
+                                },
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(48, 32),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                ),
+                                child: Text(_showServerSettings ? '收起' : '修改'),
+                              ),
+                            ],
                           ),
+                          if (_showServerSettings) ...[
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: _serverController,
+                              keyboardType: TextInputType.url,
+                              autocorrect: false,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _submit(),
+                              decoration: const InputDecoration(
+                                labelText: '服务器地址',
+                                hintText: 'https://api.example.com',
+                                helperText: '默认已填写；仅在隧道地址变更时修改。',
+                                prefixIcon: Icon(Icons.dns_outlined),
+                              ),
+                            ),
+                          ],
                           if (_errorText.isNotEmpty) ...[
                             const SizedBox(height: 14),
                             Container(

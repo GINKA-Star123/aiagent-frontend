@@ -16,6 +16,8 @@ class ApiConfig {
   static const String _environmentKey = 'api.environment';
   static const String _apiBaseUrlKey = 'api.baseUrl';
   static const String _timeoutSecondsKey = 'api.timeoutSeconds';
+  static const String _defaultUrlVersionKey = 'api.defaultUrlVersion';
+  static const int _defaultUrlVersion = 2;
 
   factory ApiConfig.defaults() {
     const definedBaseUrl = CloudConfig.apiBaseUrl;
@@ -42,12 +44,40 @@ class ApiConfig {
     final prefs = await SharedPreferences.getInstance();
     final defaults = ApiConfig.defaults();
 
+    final savedBaseUrl = prefs.getString(_apiBaseUrlKey)?.trim() ?? '';
+    final savedVersion = prefs.getInt(_defaultUrlVersionKey) ?? 0;
+    final replaceOldTunnel =
+        savedVersion < _defaultUrlVersion && _isQuickTunnel(savedBaseUrl);
+    final baseUrl =
+        (savedBaseUrl.isEmpty || _isLoopback(savedBaseUrl) || replaceOldTunnel)
+        ? defaults.apiBaseUrl
+        : savedBaseUrl;
+
     return ApiConfig(
       environment: prefs.getString(_environmentKey) ?? defaults.environment,
-      apiBaseUrl: prefs.getString(_apiBaseUrlKey) ?? defaults.apiBaseUrl,
+      apiBaseUrl: baseUrl,
       timeoutSeconds:
           prefs.getInt(_timeoutSecondsKey) ?? defaults.timeoutSeconds,
     );
+  }
+
+  static bool _isLoopback(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null) {
+      return false;
+    }
+    return uri.host == '127.0.0.1' ||
+        uri.host == 'localhost' ||
+        uri.host == '0.0.0.0';
+  }
+
+  static bool _isQuickTunnel(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null) {
+      return false;
+    }
+    return uri.host == 'trycloudflare.com' ||
+        uri.host.endsWith('.trycloudflare.com');
   }
 
   Future<void> save() async {
@@ -56,6 +86,7 @@ class ApiConfig {
     await prefs.setString(_environmentKey, environment);
     await prefs.setString(_apiBaseUrlKey, apiBaseUrl);
     await prefs.setInt(_timeoutSecondsKey, timeoutSeconds);
+    await prefs.setInt(_defaultUrlVersionKey, _defaultUrlVersion);
   }
 
   Uri resolveUri(String path) {

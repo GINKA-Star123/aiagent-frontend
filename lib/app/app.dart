@@ -138,7 +138,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   double _chatFontSize = AppPreferences.defaultChatFontSize;
   bool _compactAvatars = false;
   double _audioSpeed = 1.0;
-  bool _suggestionAutoSend = false;
   Timer? _draftTimer;
   bool _openingRequested = false;
   bool _showJumpToBottom = false;
@@ -206,7 +205,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     _preferences = await AppPreferences.load();
     _chatFontSize = _preferences.chatFontSize;
     _audioSpeed = _preferences.audioSpeed;
-    _suggestionAutoSend = _preferences.suggestionAutoSend;
     unawaited(_audioPlaybackService.setPlaybackRate(_audioSpeed));
     _apiConfig = await ApiConfig.load();
 
@@ -280,7 +278,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
       appVersion: const String.fromEnvironment(
         'APP_VERSION',
-        defaultValue: '2.3.0',
+        defaultValue: '2.3.1',
       ),
       platform: Platform.operatingSystem,
     );
@@ -293,7 +291,6 @@ class _ChatHomePageState extends State<ChatHomePage>
       _chatFontSize = _preferences.chatFontSize;
       _compactAvatars = _preferences.compactAvatars;
       _audioSpeed = _preferences.audioSpeed;
-      _suggestionAutoSend = _preferences.suggestionAutoSend;
       if (draft.isNotEmpty) {
         _textController.text = draft;
         _textController.selection = TextSelection.collapsed(
@@ -1321,16 +1318,6 @@ class _ChatHomePageState extends State<ChatHomePage>
         .toList();
   }
 
-  void _applySuggestion(String prompt) {
-    _textController.text = prompt;
-    _textController.selection = TextSelection.collapsed(offset: prompt.length);
-    if (_suggestionAutoSend) {
-      unawaited(_sendMessage());
-    } else {
-      _composerFocus.requestFocus();
-    }
-  }
-
   bool get _allMessagesSelected {
     return _messages.isNotEmpty &&
         _messages.every(
@@ -1947,16 +1934,6 @@ class _ChatHomePageState extends State<ChatHomePage>
     });
   }
 
-  Future<void> _setSuggestionAutoSend(bool value) async {
-    await _preferences.setSuggestionAutoSend(value);
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _suggestionAutoSend = value;
-    });
-  }
-
   Future<void> _setChatFontSize(double value) async {
     await _preferences.setChatFontSize(value);
     if (!mounted) {
@@ -2368,8 +2345,6 @@ class _ChatHomePageState extends State<ChatHomePage>
             onChatFontSizeChanged: _setChatFontSize,
             compactAvatars: _compactAvatars,
             onCompactAvatarsChanged: _setCompactAvatars,
-            suggestionAutoSend: _suggestionAutoSend,
-            onSuggestionAutoSendChanged: _setSuggestionAutoSend,
             onSaveApiBaseUrl: _saveApiBaseUrl,
             onAutoPlayVoiceChanged: _setAutoPlayVoice,
             onOpenProfile: _openProfilePage,
@@ -2678,7 +2653,6 @@ class _ChatHomePageState extends State<ChatHomePage>
                           onQuote: _quoteMessage,
                           onSelect: _startSelection,
                           onToggleSelect: _toggleSelection,
-                          onSuggestionSelected: _applySuggestion,
                           onRetry: _retryMessage,
                           onFeedback: _sendFeedback,
                         ),
@@ -3358,7 +3332,6 @@ class _MessageList extends StatelessWidget {
     required this.onQuote,
     required this.onSelect,
     required this.onToggleSelect,
-    required this.onSuggestionSelected,
   });
 
   final List<ChatMessage> messages;
@@ -3394,7 +3367,6 @@ class _MessageList extends StatelessWidget {
   final ValueChanged<ChatMessage> onQuote;
   final ValueChanged<ChatMessage> onSelect;
   final ValueChanged<ChatMessage> onToggleSelect;
-  final ValueChanged<String> onSuggestionSelected;
 
   static bool _sameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -3403,10 +3375,7 @@ class _MessageList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (messages.isEmpty) {
-      return _EmptyChatView(
-        agentAvatarPath: agentAvatarPath,
-        onSuggestionSelected: onSuggestionSelected,
-      );
+      return _EmptyChatView(agentAvatarPath: agentAvatarPath);
     }
     return ScrollablePositionedList.builder(
       itemScrollController: itemScrollController,
@@ -3477,41 +3446,10 @@ class _MessageList extends StatelessWidget {
   }
 }
 
-class _EmptyChatView extends StatefulWidget {
-  const _EmptyChatView({
-    required this.agentAvatarPath,
-    required this.onSuggestionSelected,
-  });
+class _EmptyChatView extends StatelessWidget {
+  const _EmptyChatView({required this.agentAvatarPath});
 
   final String agentAvatarPath;
-  final ValueChanged<String> onSuggestionSelected;
-
-  @override
-  State<_EmptyChatView> createState() => _EmptyChatViewState();
-}
-
-class _EmptyChatViewState extends State<_EmptyChatView> {
-  static const List<String> _pool = [
-    '今天想和你聊聊',
-    '帮我写一段自我介绍',
-    '用一句话解释量子纠缠',
-    '给我讲个冷笑话',
-    '推荐一部适合周末看的电影',
-    '给我三个早起的小技巧',
-    '帮我把这句话改得更温柔',
-    '推荐一本值得读的书',
-    '用三句话总结今天的新闻',
-    '陪我做个五分钟放松练习',
-  ];
-
-  late List<String> _visible = _pool.take(5).toList();
-
-  void _shuffle() {
-    final pool = List.of(_pool)..shuffle(math.Random());
-    setState(() {
-      _visible = pool.take(5).toList();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -3525,7 +3463,7 @@ class _EmptyChatViewState extends State<_EmptyChatView> {
               label: '绫',
               isUser: false,
               size: 64,
-              imagePath: widget.agentAvatarPath,
+              imagePath: agentAvatarPath,
             ),
             const SizedBox(height: 16),
             const Text(
@@ -3540,29 +3478,6 @@ class _EmptyChatViewState extends State<_EmptyChatView> {
             const Text(
               '发消息或图片，绫会在这里回复你',
               style: TextStyle(fontSize: 12, color: AppTheme.muted),
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              '试试这样开始',
-              style: TextStyle(fontSize: 12, color: AppTheme.muted),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final suggestion in _visible)
-                  ActionChip(
-                    label: Text(suggestion),
-                    onPressed: () => widget.onSuggestionSelected(suggestion),
-                  ),
-              ],
-            ),
-            TextButton.icon(
-              onPressed: _shuffle,
-              icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('换一批', style: TextStyle(fontSize: 12)),
             ),
           ],
         ),

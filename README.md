@@ -5,7 +5,7 @@ Ling Agent 的独立移动端仓库，只负责交互：聊天、图片、记忆
 
 - 仓库：https://github.com/GINKA-Star123/aiagent-frontend
 - 后端仓库：https://github.com/GINKA-Star123/OmniAgent（前后端分离）
-- 当前版本：**2.3.0+51**
+- 当前版本：**2.3.1+52**
 - 包名：`com.aiagent.mobile`
 
 ## 环境要求
@@ -53,6 +53,13 @@ flutter pub get
 
 ## 2.3 登录容错与中文用户名
 
+### 默认后端地址
+
+- 新安装默认使用 `https://perfect-dallas-venue-directed.trycloudflare.com`
+- 登录页默认不展开服务器地址，避免要求用户手动输入
+- 需要更换隧道时，点击登录页「修改」或进入「设置 → 服务器」编辑
+- 旧的 localhost 或旧 trycloudflare 地址会在升级后迁移到新默认；自定义域名保留
+
 ### 服务器不可达时进入本地模式
 
 - 登录/注册遇到连接失败、连接超时、DNS 失败或服务端 5xx 时，错误提示会区分“账号密码错误”和“服务器连接失败”
@@ -96,7 +103,7 @@ flutter pub get
 - 长消息折叠（10 行 / 320 字）、未读标记与分隔线、引用回复、复制引用
 - 多选：全选、批量复制、删除、分享、收藏
 - 消息长按：重试、引用、复制、分享、收藏、标记未读、删除
-- 按日期跳转、聊天统计、导出 Markdown、开场白建议（可换一批/设置直发）
+- 按日期跳转、聊天统计、导出 Markdown
 
 ### 输入与语音
 
@@ -118,7 +125,7 @@ flutter pub get
 ### 外观与设置
 
 - 聊天背景：自定义图片、5 套渐变预设、暗度（20%–90%）、模糊（0–20）
-- 字号 13–20、合并连续头像（可选）、自动播放语音、开场白直发
+- 字号 13–20、合并连续头像（可选）、自动播放语音
 - 头像上传/重置、服务器地址配置、登录/退出账号
 
 ### 质量
@@ -174,7 +181,7 @@ build/app/outputs/bundle/release/app-release.aab
 版本号在 `pubspec.yaml`：
 
 ```yaml
-version: 2.3.0+51  # versionName+versionCode
+version: 2.3.1+52  # versionName+versionCode
 ```
 
 每次发版递增 `+1` 的 versionCode。
@@ -223,7 +230,7 @@ android/local.properties
 
 触发方式：
 
-1. 打 tag：`git tag v2.3.0 && git push origin v2.3.0`
+1. 打 tag：`git tag v2.3.1 && git push origin v2.3.1`
 2. 或在 GitHub Actions 页面手动 **Run workflow**
 
 构建内容：
